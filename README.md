@@ -108,7 +108,7 @@ frontend/
 ## 🔧 Technology Stack
 
 ### **Backend Technologies**
-- **Flask 2.2.5**: Web framework for REST API
+- **Flask 3.1.2**: Web framework for REST API
 - **PyCryptodome 3.19.0**: Cryptographic library
 - **OpenCV 4.7.0.72**: Computer vision for image/video processing
 - **NumPy 1.25.2**: Numerical computing
