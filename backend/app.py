@@ -4,7 +4,6 @@ import tempfile
 import subprocess
 import base64
 import logging
-import uuid
 
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
@@ -30,9 +29,6 @@ from auth_utils import (
     verify_user,
     generate_jwt,
     decode_jwt,
-    find_user,
-    set_reset_token,
-    verify_reset_token,
     load_users,
 )
 
@@ -262,12 +258,12 @@ def api_auth_signup():
     data = request.get_json() or {}
     email = (data.get("email") or "").strip()
     password = data.get("password") or ""
-    role = data.get("role") or "user"
 
     if not email or not password:
         return jsonify({"error": "Email & password required"}), 400
 
-    ok, msg = create_user(email, password, role)
+    # The role is never taken from the request. Admins are made with create_admin.py.
+    ok, msg = create_user(email, password)
     if not ok:
         return jsonify({"error": msg}), 400
 
@@ -309,17 +305,8 @@ def api_auth_admin():
 
 @app.route("/api/auth/forgot", methods=["POST"])
 def api_auth_forgot():
-    data = request.get_json() or {}
-    email = (data.get("email") or "").strip()
-    user = find_user(email)
-    if not user:
-        # For privacy, respond success either way
-        return jsonify({"ok": True, "message": "If the account exists, a reset token was created (simulated)."}), 200
-
-    token = uuid.uuid4().hex[:8]
-    set_reset_token(email, token)
-    # In dev we return token; in prod you'd send email.
-    return jsonify({"ok": True, "message": "Reset token created (dev)", "reset_token": token})
+    # Same answer for every address, so it never reveals who has an account.
+    return jsonify({"error": "Password reset by email is not set up yet."}), 501
 
 
 # ---------------------------

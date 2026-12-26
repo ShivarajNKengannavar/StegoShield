@@ -43,7 +43,7 @@ def register():
 
     email = data["email"]
     password = generate_password_hash(data["password"])
-    role = data.get("role", "user")
+    role = "user"  # never taken from the request
 
     user = db.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
     if user:

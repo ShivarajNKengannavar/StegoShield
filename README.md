@@ -57,7 +57,6 @@ Extract and recover hidden data with perfect integrity using RSA key authenticat
 
 ### **User Management**
 - **User Registration & Login**: Secure user account system
-- **Password Reset**: Email-based password recovery
 - **Role-Based Access**: Admin and regular user roles
 - **Session Management**: Secure session handling with JWT
 
@@ -215,10 +214,11 @@ The frontend will run on `http://localhost:3000`
    - Enter credentials
    - Receive JWT token for session
 
-3. **Password Reset**
-   - Navigate to `/forgot`
-   - Enter email address
-   - Follow reset link sent to email
+3. **Create an Admin**
+   - New accounts are always normal users
+   - On the computer running the backend: `python create_admin.py you@example.com`
+
+Password reset by email is not built yet.
 
 ### **Steganography Operations**
 
@@ -288,8 +288,7 @@ The frontend will run on `http://localhost:3000`
 ### **Authentication & Authorization**
 1. **JWT Tokens**: Secure session management
 2. **Role-based Access**: Admin and user permissions
-3. **Password Reset**: Secure email-based recovery
-4. **Input Validation**: Comprehensive data sanitization
+3. **Input Validation**: Comprehensive data sanitization
 
 ## 🔧 API Endpoints
 
@@ -308,10 +307,10 @@ The frontend will run on `http://localhost:3000`
 ```bash
 cd backend
 pip install pytest
-python -m pytest test_stego.py
+python -m pytest
 ```
 
-The tests hide a file through the API in each type of media, recover it, and check that every byte is the same. They also check that the wrong private key is refused.
+The tests hide a file through the API in each type of media, recover it, and check that every byte is the same. They also check that the wrong private key is refused and that nobody can sign up as an admin.
 
 ## 📏 Limits
 
