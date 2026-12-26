@@ -72,7 +72,6 @@ Extract and recover hidden data with perfect integrity using RSA key authenticat
 ```
 backend/
 ├── app.py              # Main Flask application and API endpoints
-├── auth.py             # Authentication middleware
 ├── auth_utils.py       # User management utilities
 ├── crypto_utils.py     # AES encryption/decryption helpers
 ├── rsa_helpers.py      # RSA encryption and digital signatures
@@ -82,7 +81,6 @@ backend/
 ├── stego_audio.py      # Audio-specific steganography
 ├── stego_text.py       # Text-specific steganography
 ├── utils.py            # File processing and utilities
-├── db.py               # Database configuration
 └── requirements.txt    # Python dependencies
 ```
 
