@@ -3,9 +3,10 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import jwt, datetime
 from functools import wraps
 from db import get_db
+from secret_keys import get_secret
 
-AUTH_SECRET = "SUPER_SECRET_KEY"
-REFRESH_SECRET = "REFRESH_SECRET_KEY"
+AUTH_SECRET = get_secret("AUTH_SECRET")
+REFRESH_SECRET = get_secret("REFRESH_SECRET")
 
 auth = Blueprint("auth", __name__)
 

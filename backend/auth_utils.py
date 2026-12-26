@@ -4,10 +4,12 @@ import bcrypt
 import jwt
 import datetime
 
+from secret_keys import get_secret
+
 BASE_DIR = os.path.dirname(__file__)
 USERS_FILE = os.path.join(BASE_DIR, "users.json")
 
-JWT_SECRET = "SUPER_SECRET_CHANGE_THIS"
+JWT_SECRET = get_secret("JWT_SECRET")
 JWT_ALGO = "HS256"
 
 

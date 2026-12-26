@@ -5,3 +5,7 @@ __pycache__/
 uploads/
 outputs/
 tmp/
+
+# accounts and signing keys stay on this computer
+backend/users.json
+backend/.secrets/

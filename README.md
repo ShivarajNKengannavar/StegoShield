@@ -332,26 +332,8 @@ The application uses Least Significant Bit (LSB) steganography with configurable
 
 ## 🛠️ Configuration
 
-### **Environment Variables**
-```bash
-# Backend Configuration
-FLASK_ENV=development
-SECRET_KEY=your-secret-key
-JWT_SECRET=your-jwt-secret
-UPLOAD_FOLDER=uploads
-OUTPUT_FOLDER=outputs
-TEMP_FOLDER=tmp
-
-# Email Configuration (for password reset)
-SMTP_SERVER=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USERNAME=your-email@gmail.com
-SMTP_PASSWORD=your-app-password
-
-# Frontend Configuration
-REACT_APP_API_URL=http://localhost:5000
-REACT_APP_MAX_FILE_SIZE=50000000
-```
+### **Login signing key**
+The backend signs logins with `JWT_SECRET`. Set it as an environment variable, or leave it out and a random key is created in `backend/.secrets/` the first time the app runs. That folder and `backend/users.json` (the accounts) are ignored by git.
 
 ### **Security Settings**
 ```python
