@@ -34,25 +34,6 @@ def _decrypt_aes_key(priv_bytes, enc_key):
     return PKCS1_OAEP.new(priv).decrypt(enc_key)
 
 
-def _bytes_to_bits(data):
-    for b in data:
-        for i in range(7, -1, -1):
-            yield (b >> i) & 1
-
-
-def _bits_to_bytes(bits):
-    out = bytearray()
-    for i in range(0, len(bits), 8):
-        val = 0
-        for j in range(8):
-            if i + j < len(bits):
-                val = (val << 1) | bits[i + j]
-            else:
-                val <<= 1
-        out.append(val)
-    return bytes(out)
-
-
 # ============================================================
 # Embed (FRAME BASED)
 # ============================================================
@@ -83,44 +64,33 @@ def embed(cover_path, enc_bytes, aes_key, pub_bytes, out_path, bits_per_channel=
             struct.pack(">Q", len(enc_bytes))
         )
         payload = header + enc_bytes
-        bits = list(_bytes_to_bits(payload))
+        bits = np.unpackbits(np.frombuffer(payload, dtype=np.uint8))
         bit_idx = 0
 
-        # 3. Embed bits into frames
+        # 3. Embed bits into frames (one bit in each colour value)
         for fname in frames:
             img_path = os.path.join(frames_dir, fname)
-            img = Image.open(img_path).convert("RGB")
-            arr = np.array(img)
-
-            h, w, c = arr.shape
-            for y in range(h):
-                for x in range(w):
-                    for ch in range(c):
-                        if bit_idx >= len(bits):
-                            break
-                        arr[y, x, ch] = (arr[y, x, ch] & ~1) | bits[bit_idx]
-                        bit_idx += 1
-                    if bit_idx >= len(bits):
-                        break
-                if bit_idx >= len(bits):
-                    break
-
+            arr = np.array(Image.open(img_path).convert("RGB"))
+            flat = arr.reshape(-1)
+            chunk = bits[bit_idx:bit_idx + flat.size]
+            flat[:chunk.size] = (flat[:chunk.size] & 0xFE) | chunk
             Image.fromarray(arr).save(img_path)
 
-            if bit_idx >= len(bits):
+            bit_idx += chunk.size
+            if bit_idx >= bits.size:
                 break
 
-        if bit_idx < len(bits):
+        if bit_idx < bits.size:
             raise RuntimeError("Video too small for payload")
 
-        # 4. Repack video (NO recompression of frames)
+        # 4. Repack video. The codec must be lossless: a lossy one (such as MJPEG)
+        #    changes the lowest bits and destroys the hidden data.
         _run([
             "ffmpeg", "-y",
             "-framerate", "25",
             "-i", os.path.join(frames_dir, "frame_%06d.png"),
-            "-c:v", "mjpeg",
-            "-q:v", "3",          # high quality, LSB-safe
-            "-pix_fmt", "yuvj420p",
+            "-c:v", "ffv1",
+            "-pix_fmt", "bgr0",   # stay in RGB, no colour conversion
             out_path
         ])
         
@@ -152,30 +122,34 @@ def extract(stego_path, priv_bytes, out_enc):
         if not frames:
             raise RuntimeError("No frames extracted")
 
-        bits = []
-
-        # 2. Read LSBs
+        # 2. Read the lowest bits, stopping once the whole payload is in hand
+        data = b""
+        spare = np.empty(0, dtype=np.uint8)
+        needed = None
+        key_start = len(MAGIC) + 4
         for fname in frames:
-            img = Image.open(os.path.join(frames_dir, fname))
-            arr = np.array(img)
+            arr = np.array(Image.open(os.path.join(frames_dir, fname)).convert("RGB"))
+            bits = np.concatenate([spare, arr.reshape(-1) & 1])
+            whole = bits.size - bits.size % 8
+            data += np.packbits(bits[:whole]).tobytes()
+            spare = bits[whole:]
 
-            for y in range(arr.shape[0]):
-                for x in range(arr.shape[1]):
-                    for ch in range(3):
-                        bits.append(arr[y, x, ch] & 1)
+            if len(data) >= len(MAGIC) and not data.startswith(MAGIC):
+                raise RuntimeError("Invalid stego header")
+            if needed is None and len(data) >= key_start:
+                enc_key_len = struct.unpack(">I", data[len(MAGIC):key_start])[0]
+                size_at = key_start + enc_key_len
+                if len(data) >= size_at + 8:
+                    payload_start = size_at + 8
+                    needed = payload_start + struct.unpack(">Q", data[size_at:payload_start])[0]
+            if needed is not None and len(data) >= needed:
+                break
 
-        data = _bits_to_bytes(bits)
-
-        # 3. Parse header
-        if not data.startswith(MAGIC):
-            raise RuntimeError("Invalid stego header")
-
-        enc_key_len = struct.unpack(">I", data[6:10])[0]
-        enc_key = data[10:10 + enc_key_len]
-        payload_len = struct.unpack(">Q", data[10 + enc_key_len:10 + enc_key_len + 8])[0]
-
-        payload_start = 10 + enc_key_len + 8
-        payload = data[payload_start:payload_start + payload_len]
+        # 3. Split into key and payload
+        if needed is None or len(data) < needed:
+            raise RuntimeError("Hidden data is incomplete")
+        enc_key = data[key_start:size_at]
+        payload = data[payload_start:needed]
 
         aes_key = _decrypt_aes_key(priv_bytes, enc_key)
 

@@ -613,7 +613,7 @@ def extract():
                 enc_bytes = None
 
         elif cover_type == "text":
-            enc_tmp_path = stego_text.extract(s_path, priv_bytes, s_path + ".enc")
+            enc_tmp_path, aes_key = stego_text.extract(s_path, priv_bytes, s_path + ".enc")
             if enc_tmp_path and os.path.exists(enc_tmp_path):
                 with open(enc_tmp_path, "rb") as ef:
                     enc_bytes = ef.read()

@@ -8,7 +8,7 @@
 
 ![Application Tour](images/Tour.png)
 
-StegoShield is a comprehensive steganography application that enables secure data concealment in images, videos, audio files, and text. Featuring AES-256 encryption, RSA-2048 key exchange, and JWT authentication, this tool provides military-grade security for hiding sensitive information.
+StegoShield is a comprehensive steganography application that enables secure data concealment in images, videos, audio files, and text. Featuring AES-256 encryption, RSA-2048 key exchange, and JWT authentication, it encrypts a file before hiding it, so finding the hidden data is not enough to read it.
 
 ## 🔐 Authentication System
 
@@ -28,7 +28,7 @@ Hide secret data within image files using advanced LSB techniques with configura
 
 ### **File Encryption**
 ![Encrypted File Example](images/Encrypted-file.jpeg)
-Military-grade AES-256 encryption ensures your hidden data remains completely secure.
+Files are encrypted with AES-256-GCM before they are hidden.
 
 ### **Data Recovery**
 ![Recovered File Example](images/Recovered-file.jpeg)
@@ -117,7 +117,6 @@ frontend/
 - **NumPy 1.25.2**: Numerical computing
 - **Pillow 10.0.1**: Image processing
 - **SoundFile 0.12.1**: Audio file handling
-- **Reed-Solomon 1.6.1**: Error correction codes
 - **PyJWT**: JSON Web Token implementation
 - **Werkzeug**: WSGI utilities
 
@@ -283,9 +282,8 @@ The frontend will run on `http://localhost:3000`
 
 ### **Steganographic Techniques**
 1. **LSB Steganography**: Least Significant Bit embedding
-2. **Randomized Embedding**: SHA-256 based position generation
-3. **Error Correction**: Reed-Solomon codes for data integrity
-4. **Multi-channel Embedding**: RGB channel utilization
+2. **Multi-channel Embedding**: RGB channel utilization
+3. **Zero-width Characters**: Invisible characters after spaces and punctuation, for text
 
 ### **Authentication & Authorization**
 1. **JWT Tokens**: Secure session management
@@ -295,95 +293,36 @@ The frontend will run on `http://localhost:3000`
 
 ## 🔧 API Endpoints
 
-### **Authentication**
-- `POST /auth/register` - User registration
-- `POST /auth/login` - User login
-- `POST /auth/forgot` - Password reset request
-- `POST /auth/reset` - Password reset confirmation
-- `GET /auth/verify` - Token verification
-
-### **Steganography**
-- `POST /stego/image/embed` - Embed data in image
-- `POST /stego/image/extract` - Extract data from image
-- `POST /stego/video/embed` - Embed data in video
-- `POST /stego/video/extract` - Extract data from video
-- `POST /stego/audio/embed` - Embed data in audio
-- `POST /stego/audio/extract` - Extract data from audio
-- `POST /stego/text/embed` - Embed data in text
-- `POST /stego/text/extract` - Extract data from text
-
-### **Key Management**
-- `POST /crypto/generate-keys` - Generate RSA key pair
-- `POST /crypto/sign` - Sign message with private key
-- `POST /crypto/verify` - Verify signature with public key
-
-### **File Operations**
-- `POST /upload` - Upload file
-- `GET /download/<filename>` - Download file
-- `DELETE /file/<filename>` - Delete file
+- `POST /api/auth/signup`, `/api/auth/login`, `/api/auth/forgot` - Accounts
+- `GET /api/auth/profile`, `/api/auth/admin` - Signed-in user, admin only
+- `POST /api/generate-keys` - Generate an RSA key pair
+- `POST /api/encrypt` - Encrypt a file
+- `POST /api/trust/sender` - Save a trusted sender's public key
+- `POST /api/embed` - Hide a file (`cover_type`: image, audio, video or text)
+- `POST /api/extract` - Recover a hidden file
+- `POST /api/unlock` - Open a password-protected payload
+- `GET /outputs/<filename>` - Download a result
 
 ## 🧪 Testing
 
-### **Unit Tests**
 ```bash
-# Test cryptographic functions
-python test_crypto.py
-
-# Test steganography algorithms
-python test_stego.py
-
-# Test authentication
-python test_auth.py
+cd backend
+pip install pytest
+python -m pytest test_stego.py
 ```
 
-### **Integration Tests**
-```bash
-# Test full embedding/extraction workflow
-python test_integration.py
+The tests hide a file through the API in each type of media, recover it, and check that every byte is the same. They also check that the wrong private key is refused.
 
-# Test API endpoints
-python test_api.py
-```
+## 📏 Limits
 
-### **Performance Tests**
-```bash
-# Test with large files
-python test_performance.py
-
-# Test capacity limits
-python test_capacity.py
-```
-
-## 📊 Performance Metrics
-
-### **Supported File Sizes**
-- **Images**: Up to 50MB
-- **Videos**: Up to 500MB
-- **Audio**: Up to 100MB
-- **Text**: Up to 1MB
-
-### **Embedding Capacity**
-- **Images**: ~3% of file size (1-4 bits per channel)
-- **Videos**: ~2% of file size (distributed across frames)
-- **Audio**: ~1% of file size (LSB audio steganography)
-- **Text**: Variable based on text length
-
-### **Processing Speed**
-- **Image Embedding**: ~2-5 seconds for 10MB images
-- **Video Embedding**: ~30-60 seconds for 100MB videos
-- **Audio Embedding**: ~5-10 seconds for 10MB audio
-- **Text Embedding**: <1 second for typical text
+- **Video** is saved as lossless AVI (FFV1), so the file is large and the sound is not kept. Converting it to MP4 destroys the hidden data.
+- **Images** and **audio** must also stay lossless (PNG, WAV) after hiding.
+- **Text** needs a long cover: about 1,200 spaces or punctuation marks, plus 4 for each byte hidden.
 
 ## 🔍 Algorithm Details
 
 ### **LSB Steganography**
 The application uses Least Significant Bit (LSB) steganography with configurable bits per channel (1-4 bits). Higher bit values increase capacity but may introduce detectable artifacts.
-
-### **Randomized Position Generation**
-Embedding positions are generated using SHA-256 hashing of a random seed combined with a counter, ensuring pseudo-random distribution of hidden data across the media.
-
-### **Error Correction**
-Reed-Solomon error correction codes are applied to embedded data to ensure recovery even if parts of the media are corrupted or modified.
 
 ### **Multi-layer Security**
 1. Data is encrypted with AES-256 GCM
@@ -517,8 +456,7 @@ This steganography tool is intended for:
 
 **Developer: Shivaraj N Kengannavar**
 
-- **Email**: shivarajnkengannavar@example.com
-- **Portfolio**: https://shivarajnkengannavar-portfolio.vercel.app/
+- **Portfolio**: https://shivarajnkengannavar.github.io/PORTFOLIO/
 - **LinkedIn**: https://www.linkedin.com/in/shivarajkengannavar/
 - **GitHub**: https://github.com/ShivarajNKengannavar
 
