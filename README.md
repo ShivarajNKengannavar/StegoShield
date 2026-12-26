@@ -146,8 +146,8 @@ frontend/
 
 1. **Clone the repository**
 ```bash
-git clone <repository-url>
-cd STEGNOGRAPHY/STEGNOGRAPHY
+git clone https://github.com/ShivarajNKengannavar/StegoShield.git
+cd StegoShield
 ```
 
 2. **Create Python virtual environment**
